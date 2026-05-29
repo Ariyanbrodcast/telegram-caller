@@ -1,0 +1,26 @@
+[Unit]
+Description=Telegram Caller Bot
+Documentation=https://github.com/your-repo/callbot
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+# ---- CHANGE THIS to the actual path where you extracted callbot ----
+WorkingDirectory=/home/ariyan/callbot
+ExecStart=/home/ariyan/callbot/venv/bin/python app.py
+# ---- CHANGE THIS to your Linux username ----
+User=ariyan
+
+Restart=always
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=callbot
+
+# Memory/CPU limits for low-resource TV boxes
+MemoryMax=150M
+CPUQuota=20%
+
+[Install]
+WantedBy=multi-user.target

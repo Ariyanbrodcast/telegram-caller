@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Telegram Caller — Dashboard</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #0d1117; color: #e6edf3; min-height: 100vh; padding: 28px 16px 60px; }
+.container { max-width: 720px; margin: 0 auto; }
+
+/* Header */
+.header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 28px; flex-wrap: wrap; gap: 10px; }
+.logo { display: flex; align-items: center; gap: 12px; }
+.logo-icon { width: 40px; height: 40px; background: #1f6feb; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+.logo h1 { font-size: 17px; font-weight: 600; }
+.logo p { font-size: 12px; color: #8b949e; }
+.badge { font-size: 12px; padding: 3px 10px; border-radius: 20px; font-weight: 500; }
+.badge-green { background: #1a3a1a; border: 1px solid #3fb950; color: #3fb950; }
+.badge-red { background: #2a1010; border: 1px solid #da3633; color: #f85149; }
+
+/* Cards */
+.card { background: #161b22; border: 1px solid #30363d; border-radius: 10px; padding: 22px; margin-bottom: 16px; }
+.card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.card h2 { font-size: 14px; font-weight: 600; color: #e6edf3; }
+.card .sub { font-size: 12px; color: #8b949e; margin-top: 3px; }
+
+/* Tabs */
+.tabs { display: flex; gap: 0; margin-bottom: 18px; background: #0d1117; border-radius: 8px; padding: 3px; }
+.tab { flex: 1; padding: 7px 10px; text-align: center; font-size: 13px; font-weight: 500; border-radius: 6px; cursor: pointer; color: #8b949e; border: none; background: transparent; }
+.tab.active { background: #21262d; color: #e6edf3; }
+
+/* Inputs */
+input[type="text"], input[type="tel"], input[type="number"], select {
+  width: 100%; padding: 8px 11px; background: #0d1117; border: 1px solid #30363d;
+  border-radius: 7px; color: #e6edf3; font-size: 13px; outline: none;
+}
+input:focus, select:focus { border-color: #1f6feb; }
+input::placeholder { color: #484f58; }
+label { font-size: 12px; color: #8b949e; display: block; margin-bottom: 5px; }
+
+/* Buttons */
+.btn { padding: 8px 16px; border: none; border-radius: 7px; font-size: 13px; font-weight: 500; cursor: pointer; transition: opacity 0.15s; }
+.btn:hover { opacity: 0.85; }
+.btn-primary { background: #1f6feb; color: #fff; }
+.btn-danger { background: #da3633; color: #fff; }
+.btn-ghost { background: #21262d; color: #8b949e; border: 1px solid #30363d; }
+.btn-success { background: #238636; color: #fff; }
+.btn-lg { padding: 11px 20px; font-size: 14px; width: 100%; }
+.btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* Form row */
+.form-row { display: flex; gap: 8px; align-items: flex-end; }
+.form-row .f { flex: 1; }
+.form-row-3 { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; align-items: flex-end; }
+
+/* Target list */
+.target-list { display: flex; flex-direction: column; gap: 8px; }
+.target-item { display: flex; align-items: center; gap: 10px; background: #0d1117; border: 1px solid #21262d; border-radius: 8px; padding: 10px 12px; }
+.target-item.calling { border-color: #388bfd; background: #0d1f2d; }
+.target-badge { font-size: 11px; padding: 2px 8px; border-radius: 20px; font-weight: 500; flex-shrink: 0; }
+.badge-phone { background: #1a2a3a; color: #79c0ff; border: 1px solid #1f6feb44; }
+.badge-group { background: #1a2a1a; color: #56d364; border: 1px solid #23863644; }
+.target-value { font-family: monospace; font-size: 13px; color: #e6edf3; flex: 1; }
+.target-label { font-size: 12px; color: #8b949e; }
+.target-status { font-size: 12px; flex-shrink: 0; }
+.status-ok { color: #3fb950; }
+.status-err { color: #f85149; }
+.status-calling { color: #388bfd; }
+.drag-handle { color: #484f58; cursor: grab; font-size: 14px; flex-shrink: 0; }
+
+/* Endpoint box */
+.endpoint { background: #0d1117; border: 1px solid #21262d; border-radius: 7px; padding: 11px 13px; font-family: monospace; font-size: 12px; color: #79c0ff; word-break: break-all; margin-bottom: 8px; }
+.endpoint .method { color: #8b949e; }
+
+/* Result flash */
+.flash { padding: 10px 13px; border-radius: 7px; font-size: 13px; margin-top: 10px; display: none; }
+.flash.ok { background: #1a3a1a; border: 1px solid #3fb950; color: #3fb950; }
+.flash.err { background: #2a1010; border: 1px solid #da3633; color: #f85149; }
+.flash.info { background: #0d1f2d; border: 1px solid #1f6feb; color: #79c0ff; }
+
+/* Progress */
+.progress-bar-wrap { background: #0d1117; border-radius: 4px; height: 6px; margin: 10px 0; }
+.progress-bar { background: #1f6feb; height: 6px; border-radius: 4px; transition: width 0.4s; }
+
+/* Job log */
+.job-log { background: #0d1117; border: 1px solid #21262d; border-radius: 7px; padding: 12px; max-height: 200px; overflow-y: auto; font-size: 12px; font-family: monospace; }
+.log-line { padding: 2px 0; border-bottom: 1px solid #161b22; }
+.log-ok { color: #3fb950; }
+.log-err { color: #f85149; }
+.log-info { color: #79c0ff; }
+
+/* Quick test */
+.quick-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: flex-end; }
+
+/* Nav row */
+.nav-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+
+/* Empty state */
+.empty { text-align: center; padding: 28px 16px; color: #484f58; font-size: 13px; }
+.empty-icon { font-size: 32px; margin-bottom: 8px; }
+
+/* Footer actions */
+.footer-row { display: flex; gap: 8px; justify-content: space-between; align-items: center; flex-wrap: wrap; margin-top: 20px; }
+
+code { background: #0d1117; padding: 1px 5px; border-radius: 4px; font-family: monospace; font-size: 12px; }
+
+.sep { border: none; border-top: 1px solid #21262d; margin: 14px 0; }
+
+.spinner { display: inline-block; width: 12px; height: 12px; border: 2px solid #1f6feb44; border-top-color: #1f6feb; border-radius: 50%; animation: spin 0.7s linear infinite; margin-right: 6px; vertical-align: middle; }
+@keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="logo">
+      <div class="logo-icon">📞</div>
+      <div>
+        <h1>Telegram Caller</h1>
+        <p>Alert call system</p>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px">
+      <span class="badge badge-green" id="auth-badge">Connected</span>
+      <a href="/download" class="btn btn-ghost" style="text-decoration:none;font-size:12px">Download ZIP</a>
+      <form method="POST" action="/logout" onsubmit="return confirm('Sign out and clear session?')">
+        <button class="btn btn-ghost" style="font-size:12px">Sign out</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('targets')">Alert Targets</button>
+    <button class="tab" onclick="showTab('callall')">Call All</button>
+    <button class="tab" onclick="showTab('single')">Single Call</button>
+    <button class="tab" onclick="showTab('endpoints')">API Endpoints</button>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- TAB: TARGETS -->
+  <!-- ============================================================ -->
+  <div id="tab-targets">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2>Alert Targets</h2>
+          <div class="sub">Add phone numbers and groups to call during an alert</div>
+        </div>
+        <span id="target-count" class="badge badge-green" style="display:none"></span>
+      </div>
+
+      <!-- Add form -->
+      <div style="margin-bottom:16px">
+        <div class="form-row-3" style="margin-bottom:8px">
+          <div class="f">
+            <label>Type</label>
+            <select id="add-type" onchange="updateAddPlaceholder()">
+              <option value="phone">Phone number</option>
+              <option value="group">Telegram group</option>
+            </select>
+          </div>
+          <div class="f">
+            <label>Value</label>
+            <input type="text" id="add-value" placeholder="+8801234567890">
+          </div>
+          <div class="f">
+            <label>Label (optional)</label>
+            <input type="text" id="add-label" placeholder="My phone">
+          </div>
+        </div>
+        <button class="btn btn-primary" onclick="addTarget()">Add target</button>
+      </div>
+
+      <div class="flash" id="target-flash"></div>
+      <hr class="sep">
+
+      <!-- Target list -->
+      <div id="target-list" class="target-list">
+        <div class="empty">
+          <div class="empty-icon">📋</div>
+          Loading targets...
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- TAB: CALL ALL -->
+  <!-- ============================================================ -->
+  <div id="tab-callall" style="display:none">
+    <div class="card">
+      <h2 style="margin-bottom:6px">Call All Targets</h2>
+      <div class="sub" style="margin-bottom:16px">Calls every target in your list one by one. Each call rings for the configured duration then hangs up.</div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px">
+        <div>
+          <label>Ring duration per target (seconds)</label>
+          <input type="number" id="callall-duration" value="60" min="10" max="120">
+          <div style="font-size:11px;color:#484f58;margin-top:4px">10–120s. Phone: rings then missed call. Group: voice chat open for this long.</div>
+        </div>
+        <div style="display:flex;flex-direction:column;justify-content:flex-end;gap:8px">
+          <button class="btn btn-success btn-lg" id="btn-callall-start" onclick="startCallAll()">Call All Now</button>
+          <button class="btn btn-danger" id="btn-callall-stop" style="display:none" onclick="stopCallAll()">Stop</button>
+        </div>
+      </div>
+
+      <div class="flash" id="callall-flash"></div>
+
+      <!-- Progress -->
+      <div id="callall-progress" style="display:none">
+        <hr class="sep">
+        <div style="display:flex;justify-content:space-between;font-size:12px;color:#8b949e;margin-bottom:4px">
+          <span id="ca-progress-label">Starting...</span>
+          <span id="ca-progress-count"></span>
+        </div>
+        <div class="progress-bar-wrap"><div class="progress-bar" id="ca-bar" style="width:0%"></div></div>
+        <div class="job-log" id="callall-log"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 style="margin-bottom:6px">Trigger via URL</h2>
+      <div class="sub" style="margin-bottom:12px">Your monitoring tool can POST this URL to trigger a callall alert automatically.</div>
+      <div class="endpoint"><span class="method">POST</span> <span id="ca-url"></span>/callall</div>
+      <div class="endpoint"><span class="method">POST</span> <span id="ca-url2"></span>/callall?duration=60</div>
+      <div style="font-size:12px;color:#8b949e;margin-top:6px">Uses saved targets. Poll <code>/callall/status</code> for progress.</div>
+      <div style="margin-top:10px;font-size:12px;color:#8b949e">
+        <strong style="color:#e6edf3">curl example:</strong>
+        <div class="endpoint" style="margin-top:6px;color:#8b949e">curl -X POST "<span id="ca-curl"></span>/callall?duration=60"</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- TAB: SINGLE CALL -->
+  <!-- ============================================================ -->
+  <div id="tab-single" style="display:none">
+    <div class="card">
+      <h2 style="margin-bottom:14px">Call a Phone Number</h2>
+      <div class="quick-row">
+        <div>
+          <label>Phone number (with country code)</label>
+          <input type="tel" id="single-phone" placeholder="+8801234567890">
+        </div>
+        <button class="btn btn-primary" onclick="doSingleCall()">Call</button>
+      </div>
+      <div class="flash" id="single-flash"></div>
+    </div>
+
+    <div class="card">
+      <h2 style="margin-bottom:14px">Alert a Group</h2>
+      <div style="display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:flex-end">
+        <div>
+          <label>Group username or ID</label>
+          <input type="text" id="single-group" placeholder="@mygroupusername">
+        </div>
+        <div>
+          <label>Duration (s)</label>
+          <input type="number" id="single-duration" value="15" min="5" max="60" style="width:70px">
+        </div>
+        <button class="btn btn-primary" onclick="doGroupCall()">Alert</button>
+      </div>
+      <div class="flash" id="group-flash"></div>
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- TAB: ENDPOINTS -->
+  <!-- ============================================================ -->
+  <div id="tab-endpoints" style="display:none">
+    <div class="card">
+      <h2 style="margin-bottom:14px">API Reference</h2>
+
+      <div style="font-size:13px;color:#8b949e;margin-bottom:10px;font-weight:500">Single call</div>
+      <div class="endpoint"><span class="method">GET</span> <span class="ep-base"></span>/call?=<span style="color:#ffa657">+8801234567890</span></div>
+
+      <div style="font-size:13px;color:#8b949e;margin:14px 0 10px;font-weight:500">Group voice chat alert</div>
+      <div class="endpoint"><span class="method">GET</span> <span class="ep-base"></span>/callgroup?=<span style="color:#ffa657">@mygroup</span></div>
+      <div class="endpoint"><span class="method">GET</span> <span class="ep-base"></span>/callgroup?=@mygroup&amp;duration=<span style="color:#ffa657">30</span></div>
+
+      <div style="font-size:13px;color:#8b949e;margin:14px 0 10px;font-weight:500">Call all saved targets</div>
+      <div class="endpoint"><span class="method">POST</span> <span class="ep-base"></span>/callall</div>
+      <div class="endpoint"><span class="method">POST</span> <span class="ep-base"></span>/callall?duration=<span style="color:#ffa657">60</span></div>
+      <div class="endpoint"><span class="method">GET</span> <span class="ep-base"></span>/callall/status</div>
+      <div class="endpoint"><span class="method">POST</span> <span class="ep-base"></span>/callall/stop</div>
+
+      <div style="font-size:13px;color:#8b949e;margin:14px 0 10px;font-weight:500">Status &amp; download</div>
+      <div class="endpoint"><span class="method">GET</span> <span class="ep-base"></span>/status</div>
+      <div class="endpoint"><span class="method">GET</span> <span class="ep-base"></span>/download</div>
+
+      <hr class="sep">
+      <div style="font-size:13px;color:#8b949e;margin-bottom:10px;font-weight:500">Shell examples</div>
+      <div class="endpoint" style="color:#8b949e;white-space:pre-wrap"># Call one number
+curl "<span class="ep-base-t"></span>/call?=+8801234567890"
+
+# Alert a group for 30s
+curl "<span class="ep-base-t"></span>/callgroup?=@mygroup&amp;duration=30"
+
+# Trigger callall from cron/script
+curl -X POST "<span class="ep-base-t"></span>/callall?duration=60"
+
+# Check running job status
+curl "<span class="ep-base-t"></span>/callall/status"</div>
+    </div>
+  </div>
+
+</div><!-- /container -->
+
+<script>
+const BASE = window.location.origin;
+
+// Fill all base-url placeholders
+document.querySelectorAll(".ep-base, .ep-base-t, [id^='ca-url'], [id^='ca-curl']").forEach(el => el.textContent = BASE);
+
+// -----------------------------------------------------------------------
+// Tabs
+// -----------------------------------------------------------------------
+const TABS = ["targets", "callall", "single", "endpoints"];
+function showTab(name) {
+  TABS.forEach(t => {
+    document.getElementById("tab-" + t).style.display = t === name ? "" : "none";
+    document.querySelectorAll(".tab").forEach((btn, i) => btn.classList.toggle("active", TABS[i] === name));
+  });
+  if (name === "targets") loadTargets();
+  if (name === "callall") { fillCallAllUrls(); pollCallAll(); }
+}
+
+function fillCallAllUrls() {
+  ["ca-url","ca-url2","ca-curl"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = BASE;
+  });
+}
+
+// -----------------------------------------------------------------------
+// Flash helper
+// -----------------------------------------------------------------------
+function flash(id, msg, type) {
+  const el = document.getElementById(id);
+  el.textContent = msg;
+  el.className = "flash " + type;
+  el.style.display = "block";
+  if (type === "ok") setTimeout(() => { el.style.display = "none"; }, 4000);
+}
+
+// -----------------------------------------------------------------------
+// Targets tab
+// -----------------------------------------------------------------------
+let _targets = [];
+
+async function loadTargets() {
+  const r = await fetch("/api/targets");
+  const d = await r.json();
+  _targets = d.targets || [];
+  renderTargets();
+}
+
+function renderTargets() {
+  const el = document.getElementById("target-list");
+  const cnt = document.getElementById("target-count");
+
+  if (_targets.length === 0) {
+    el.innerHTML = `<div class="empty"><div class="empty-icon">📋</div>No targets yet — add a phone number or group above.</div>`;
+    cnt.style.display = "none";
+    return;
+  }
+
+  cnt.textContent = _targets.length + " target" + (_targets.length > 1 ? "s" : "");
+  cnt.style.display = "inline-block";
+
+  el.innerHTML = _targets.map((t, i) => `
+    <div class="target-item" id="ti-${i}">
+      <span class="drag-handle">⠿</span>
+      <span class="target-badge ${t.type === 'phone' ? 'badge-phone' : 'badge-group'}">${t.type === 'phone' ? '📱 Phone' : '👥 Group'}</span>
+      <div style="flex:1;min-width:0">
+        <div class="target-value">${escHtml(t.value)}</div>
+        ${t.label && t.label !== t.value ? `<div class="target-label">${escHtml(t.label)}</div>` : ""}
+      </div>
+      <span class="target-status" id="ts-${i}"></span>
+      <button class="btn btn-danger" style="padding:4px 10px;font-size:12px" onclick="removeTarget(${i})">Remove</button>
+    </div>
+  `).join("");
+}
+
+function updateAddPlaceholder() {
+  const t = document.getElementById("add-type").value;
+  document.getElementById("add-value").placeholder = t === "phone" ? "+8801234567890" : "@mygroupusername";
+}
+
+async function addTarget() {
+  const type = document.getElementById("add-type").value;
+  const value = document.getElementById("add-value").value.trim();
+  const label = document.getElementById("add-label").value.trim();
+  if (!value) { flash("target-flash", "Enter a value first.", "err"); return; }
+
+  const r = await fetch("/api/targets", { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({type, value, label}) });
+  const d = await r.json();
+  if (d.ok) {
+    _targets = d.targets;
+    renderTargets();
+    document.getElementById("add-value").value = "";
+    document.getElementById("add-label").value = "";
+    flash("target-flash", "Target added.", "ok");
+  } else {
+    flash("target-flash", "Error: " + d.error, "err");
+  }
+}
+
+async function removeTarget(idx) {
+  if (!confirm("Remove this target?")) return;
+  const r = await fetch(`/api/targets/${idx}`, { method: "DELETE" });
+  const d = await r.json();
+  if (d.ok) { _targets = d.targets; renderTargets(); }
+}
+
+// -----------------------------------------------------------------------
+// Call All tab
+// -----------------------------------------------------------------------
+let _caInterval = null;
+
+async function startCallAll() {
+  const dur = parseInt(document.getElementById("callall-duration").value) || 60;
+  if (_targets.length === 0) {
+    await loadTargets();
+    if (_targets.length === 0) {
+      flash("callall-flash", "No targets configured. Add some in the Alert Targets tab first.", "err");
+      return;
+    }
+  }
+  const r = await fetch(`/callall?duration=${dur}`, { method: "POST" });
+  const d = await r.json();
+  if (d.ok) {
+    flash("callall-flash", d.message, "info");
+    document.getElementById("btn-callall-start").disabled = true;
+    document.getElementById("btn-callall-stop").style.display = "";
+    document.getElementById("callall-progress").style.display = "";
+    document.getElementById("callall-log").innerHTML = "";
+    startPolling();
+  } else {
+    flash("callall-flash", "Error: " + d.error, "err");
+  }
+}
+
+async function stopCallAll() {
+  await fetch("/callall/stop", { method: "POST" });
+  flash("callall-flash", "Stop signal sent. Current call will finish then sequence stops.", "info");
+}
+
+function startPolling() {
+  if (_caInterval) clearInterval(_caInterval);
+  _caInterval = setInterval(pollCallAll, 2000);
+}
+
+async function pollCallAll() {
+  const r = await fetch("/callall/status");
+  const d = await r.json();
+
+  const total = (d.targets || []).length;
+  const done = (d.results || []).length;
+  const pct = total > 0 ? Math.round(done / total * 100) : 0;
+
+  document.getElementById("ca-bar").style.width = pct + "%";
+  document.getElementById("ca-progress-count").textContent = `${done}/${total}`;
+
+  if (d.running && d.current) {
+    const c = d.current;
+    document.getElementById("ca-progress-label").innerHTML = `<span class="spinner"></span>Calling ${escHtml(c.label || c.value)}...`;
+  } else if (d.done) {
+    document.getElementById("ca-progress-label").textContent = "Finished.";
+    document.getElementById("btn-callall-start").disabled = false;
+    document.getElementById("btn-callall-stop").style.display = "none";
+    if (_caInterval) { clearInterval(_caInterval); _caInterval = null; }
+  } else if (!d.running) {
+    document.getElementById("ca-progress-label").textContent = "Idle.";
+  }
+
+  // Render log
+  if (d.results && d.results.length) {
+    const log = document.getElementById("callall-log");
+    log.innerHTML = d.results.map(res => `
+      <div class="log-line ${res.ok ? 'log-ok' : 'log-err'}">
+        ${res.ok ? '✓' : '✗'} ${escHtml(res.target || res.value)}: ${escHtml(res.ok ? res.message : res.error)}
+      </div>
+    `).join("");
+    log.scrollTop = log.scrollHeight;
+  }
+
+  // Show progress section if running
+  if (d.running || d.done) {
+    document.getElementById("callall-progress").style.display = "";
+  }
+}
+
+// -----------------------------------------------------------------------
+// Single call tab
+// -----------------------------------------------------------------------
+async function doSingleCall() {
+  const phone = document.getElementById("single-phone").value.trim();
+  if (!phone) { flash("single-flash", "Enter a phone number.", "err"); return; }
+  flash("single-flash", "Dialing... this may take ~10 seconds.", "info");
+  const r = await fetch(`/call?=${encodeURIComponent(phone)}`);
+  const d = await r.json();
+  flash("single-flash", d.ok ? d.message : "Error: " + d.error, d.ok ? "ok" : "err");
+}
+
+async function doGroupCall() {
+  const group = document.getElementById("single-group").value.trim();
+  const dur = document.getElementById("single-duration").value;
+  if (!group) { flash("group-flash", "Enter a group username.", "err"); return; }
+  flash("group-flash", `Starting voice chat (${dur}s)...`, "info");
+  const r = await fetch(`/callgroup?=${encodeURIComponent(group)}&duration=${dur}`);
+  const d = await r.json();
+  flash("group-flash", d.ok ? d.message : "Error: " + d.error, d.ok ? "ok" : "err");
+}
+
+// -----------------------------------------------------------------------
+// Utils
+// -----------------------------------------------------------------------
+function escHtml(s) {
+  return String(s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+
+// -----------------------------------------------------------------------
+// Init
+// -----------------------------------------------------------------------
+loadTargets();
+pollCallAll(); // check if a job is already running
+</script>
+</body>
+</html>

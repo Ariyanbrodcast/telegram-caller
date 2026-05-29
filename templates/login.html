@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Telegram Caller — Login</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #0d1117; color: #e6edf3; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+  .card { background: #161b22; border: 1px solid #30363d; border-radius: 12px; padding: 40px; max-width: 420px; width: 100%; }
+  .logo { display: flex; align-items: center; gap: 12px; margin-bottom: 28px; }
+  .logo-icon { width: 44px; height: 44px; background: #1f6feb; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 22px; }
+  .logo-text h1 { font-size: 18px; font-weight: 600; }
+  .logo-text p { font-size: 13px; color: #8b949e; }
+  label { display: block; font-size: 13px; font-weight: 500; margin-bottom: 6px; color: #8b949e; }
+  input[type="text"], input[type="tel"], input[type="password"] {
+    width: 100%; padding: 10px 14px; background: #0d1117; border: 1px solid #30363d;
+    border-radius: 8px; color: #e6edf3; font-size: 15px; outline: none; transition: border-color 0.15s;
+  }
+  input:focus { border-color: #1f6feb; }
+  input::placeholder { color: #484f58; }
+  .hint { font-size: 12px; color: #8b949e; margin-top: 6px; }
+  .error { background: #1f1117; border: 1px solid #da3633; border-radius: 8px; padding: 12px 14px; margin-bottom: 20px; color: #f78166; font-size: 13px; }
+  .btn { display: block; width: 100%; padding: 11px; background: #1f6feb; color: #fff; border: none; border-radius: 8px; font-size: 15px; font-weight: 500; cursor: pointer; margin-top: 18px; transition: background 0.15s; }
+  .btn:hover { background: #388bfd; }
+  .btn-ghost { background: transparent; border: 1px solid #30363d; color: #8b949e; margin-top: 10px; }
+  .btn-ghost:hover { background: #21262d; color: #e6edf3; }
+  .field { margin-bottom: 18px; }
+  .step-badge { display: inline-block; background: #1f6feb22; color: #58a6ff; font-size: 12px; font-weight: 500; padding: 3px 10px; border-radius: 20px; margin-bottom: 14px; }
+  .info { background: #0d1f2d; border: 1px solid #1f6feb44; border-radius: 8px; padding: 12px 14px; font-size: 13px; color: #8b949e; margin-bottom: 18px; line-height: 1.5; }
+  .info strong { color: #58a6ff; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="logo">
+    <div class="logo-icon">📞</div>
+    <div class="logo-text">
+      <h1>Telegram Caller</h1>
+      <p>Alert call system</p>
+    </div>
+  </div>
+
+  {% if error %}
+  <div class="error">{{ error }}</div>
+  {% endif %}
+
+  {% if step == "phone" %}
+    <div class="step-badge">Step 1 of 2 — Phone number</div>
+    <p style="font-size:14px;color:#8b949e;margin-bottom:18px;line-height:1.5;">
+      Sign in with your Telegram account. We'll send a verification code to your Telegram app.
+    </p>
+    <form method="POST">
+      <input type="hidden" name="action" value="send_code">
+      <div class="field">
+        <label>Phone number</label>
+        <input type="tel" name="phone" placeholder="+8801234567890" autofocus required>
+        <div class="hint">Include country code (e.g. +880 for Bangladesh)</div>
+      </div>
+      <button class="btn" type="submit">Send verification code</button>
+    </form>
+
+  {% elif step == "code" %}
+    <div class="step-badge">Step 2 of 2 — Verification code</div>
+    <div class="info">
+      A code was sent to <strong>{{ phone }}</strong> via Telegram. Open your Telegram app and enter the code below.
+    </div>
+    <form method="POST">
+      <input type="hidden" name="action" value="verify_code">
+      <div class="field">
+        <label>Verification code</label>
+        <input type="text" name="code" placeholder="12345" autofocus maxlength="10" required>
+      </div>
+      <button class="btn" type="submit">Sign in</button>
+    </form>
+    <form method="POST" style="margin-top:8px;">
+      <input type="hidden" name="action" value="resend">
+      <button class="btn btn-ghost" type="submit">Use a different number</button>
+    </form>
+
+  {% elif step == "2fa" %}
+    <div class="step-badge">2-Factor Authentication</div>
+    <div class="info">
+      Your account has two-step verification enabled. Enter your <strong>Telegram password</strong>.
+    </div>
+    <form method="POST">
+      <input type="hidden" name="action" value="verify_2fa">
+      <div class="field">
+        <label>Telegram password</label>
+        <input type="password" name="password" autofocus required>
+      </div>
+      <button class="btn" type="submit">Continue</button>
+    </form>
+  {% endif %}
+</div>
+</body>
+</html>

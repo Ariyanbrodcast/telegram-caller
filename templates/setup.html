@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Telegram Caller — Setup</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #0d1117; color: #e6edf3; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+  .card { background: #161b22; border: 1px solid #30363d; border-radius: 12px; padding: 40px; max-width: 480px; width: 100%; }
+  .icon { font-size: 48px; margin-bottom: 16px; }
+  h1 { font-size: 22px; font-weight: 600; margin-bottom: 8px; }
+  p { color: #8b949e; line-height: 1.6; margin-bottom: 16px; }
+  .error { background: #1f1117; border: 1px solid #da3633; border-radius: 8px; padding: 14px 16px; margin-bottom: 24px; color: #f78166; font-size: 14px; }
+  .steps { margin-top: 24px; }
+  .step { display: flex; gap: 14px; margin-bottom: 16px; align-items: flex-start; }
+  .step-num { background: #1f6feb; color: #fff; border-radius: 50%; width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; flex-shrink: 0; margin-top: 1px; }
+  .step-text { font-size: 14px; color: #8b949e; line-height: 1.5; }
+  .step-text a { color: #58a6ff; text-decoration: none; }
+  .step-text a:hover { text-decoration: underline; }
+  code { background: #0d1117; padding: 2px 6px; border-radius: 4px; font-family: monospace; font-size: 13px; color: #f0f6fc; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="icon">⚙️</div>
+  <h1>Setup Required</h1>
+  <p>Telegram API credentials are not configured yet.</p>
+  {% if error %}
+  <div class="error">{{ error }}</div>
+  {% endif %}
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-text">Go to <a href="https://my.telegram.org" target="_blank">my.telegram.org</a> and log in with your Telegram account.</div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-text">Click <strong>API Development Tools</strong>, create an app (any name is fine), and copy your <code>api_id</code> and <code>api_hash</code>.</div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-text">Edit the <code>.env</code> file in the telegram-caller folder and set <code>API_ID</code> and <code>API_HASH</code>.</div>
+    </div>
+    <div class="step">
+      <div class="step-num">4</div>
+      <div class="step-text">Restart the server with <code>./start.sh</code>.</div>
+    </div>
+  </div>
+</div>
+</body>
+</html>
